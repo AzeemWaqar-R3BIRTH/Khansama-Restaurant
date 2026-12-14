@@ -26,7 +26,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       }`}
     >
       <div className="max-w-md px-6 text-center flex flex-col items-center">
-        <RexUnfoldLogo size="lg" className="mb-5 border-[#C9933B]/55 shadow-lg" />
+        <RexUnfoldLogo size="lg" tone="dark" className="mb-5" />
         <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#D4A146]">
           Rex Media · Growth Architecture
         </p>

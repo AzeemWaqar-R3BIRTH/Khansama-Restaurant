@@ -35,31 +35,28 @@ function buildBannerWithOptionalImage(img: HTMLImageElement | null): string {
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // Matte charcoal-black lockup replicating REX UNFOLD mark
-  ctx.fillStyle = '#121312';
+  // Match PDF header emerald (#14362D) cleanly so no black box shows
+  ctx.fillStyle = '#14362D';
   ctx.fillRect(0, 0, 334, 102);
-  ctx.strokeStyle = '#2C2D2A';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(1, 1, 332, 100);
 
   if (img && img.naturalWidth > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighten';
-    ctx.drawImage(img, 14, 16, 68, 68);
+    ctx.drawImage(img, 6, 16, 68, 68);
     ctx.restore();
   } else {
-    ctx.fillStyle = '#F2EAD7';
+    ctx.fillStyle = '#FAF8F4';
     ctx.font = 'bold 34px "Bebas Neue", "Arial Narrow", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('R', 48, 52);
+    ctx.fillText('R', 40, 52);
   }
 
-  ctx.fillStyle = '#F2EAD7';
+  ctx.fillStyle = '#FAF8F4';
   ctx.font = '400 54px "Bebas Neue", "Arial Narrow", Impact, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('REX UNFOLD', 94, 54);
+  ctx.fillText('REX UNFOLD', 86, 54);
 
   return canvas.toDataURL('image/png');
 }

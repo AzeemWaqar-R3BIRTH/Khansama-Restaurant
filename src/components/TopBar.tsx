@@ -28,7 +28,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenInquiry }) => {
           className="inline-flex items-center shrink-0"
           aria-label="Rex Unfold by Rex Media"
         >
-          <RexUnfoldLogo size="responsive" />
+          <RexUnfoldLogo size="responsive" tone="light" />
         </a>
 
         {/* Zone 2: Desktop Navigation (5 concise single-line links) */}

@@ -140,7 +140,7 @@ export default function App() {
       <footer className="border-t border-[#E4DDD0] bg-[#FAF8F4]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[#5D635F]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <RexUnfoldLogo size="sm" />
+            <RexUnfoldLogo size="sm" tone="light" />
             <span aria-hidden="true">·</span>
             <span>Prepared by {AGENCY_CONTACT.name} for {KHANSAMAA_PROFILE.brandName}</span>
             <span aria-hidden="true">·</span>

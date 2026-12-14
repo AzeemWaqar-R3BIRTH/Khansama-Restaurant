@@ -713,8 +713,8 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
 
       {/* Top Overlay Strip (solid rgba background, zero backdrop-filter) */}
       <div className="pointer-events-none absolute top-0 inset-x-0 px-4 sm:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3">
-        <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-lg bg-[#121312] border border-[#2C4E43] pr-3 sm:pr-3.5 p-0.5">
-          <RexUnfoldLogo size="sm" className="border-0 shadow-none" />
+        <div className="pointer-events-auto inline-flex items-center gap-2.5 py-1">
+          <RexUnfoldLogo size="sm" tone="dark" />
           <span className="hidden sm:inline text-xs text-[#9AB0A7]" aria-hidden="true">·</span>
           <span className="hidden sm:inline text-xs text-[#E5C17A] whitespace-nowrap">
             Khansamaa Restaurant

@@ -68,7 +68,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, onClose, paylo
       <div className="relative w-full max-w-2xl rounded-2xl bg-[#FAF8F4] border border-[#D4C9B4] p-6 sm:p-8 text-[#171A18] max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4DDD0]">
           <div>
-            <RexUnfoldLogo size="sm" className="mb-2.5" />
+            <RexUnfoldLogo size="sm" tone="light" className="mb-2.5" />
             <p className="text-xs font-medium text-[#8C621F]">
               Rex Media Direct Inquiry &amp; Booking Desk
             </p>
