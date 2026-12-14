@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { Volume2, VolumeX, RotateCcw, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { brandAudio } from '../utils/soundEffects';
 
 export type StationId =
@@ -26,139 +26,347 @@ interface KhansamaaStage3DProps {
   onToggleSound: () => void;
 }
 
+type TierKey = 'Foundational' | 'Growth' | 'Retention';
+
 interface StationSpec {
   id: StationId;
   code: string;
+  titleWord: string;
+  tierName: TierKey;
   label: string;
   short: string;
   insight: string;
-  angleRad: number;
-  radius: number;
+  arcIndex: number;
+  explodeLift: number;
 }
 
 const STATION_SPECS: StationSpec[] = [
   {
     id: 'visualBrand',
     code: '01',
-    label: 'Brass Cloche Studio',
+    titleWord: 'BRAND',
+    tierName: 'Foundational',
+    label: 'Brand Alignment Crest',
     short: '01 Brand',
-    insight: 'Aligns graphics and Story Highlights with your 100 seat fine dining interior.',
-    angleRad: 0,
-    radius: 2.05,
+    insight: 'Recenters profile identity, clears AI graphics, and unifies highlights.',
+    arcIndex: 0,
+    explodeLift: 0.14,
   },
   {
     id: 'dishStudio',
     code: '02',
-    label: 'Flambéed Clay Handi',
+    titleWord: 'REELS',
+    tierName: 'Foundational',
+    label: 'Stabilized Cinema Rig',
     short: '02 Reels',
-    insight: 'Replicates your 199K Cheese Handi culinary theater weekly.',
-    angleRad: Math.PI * 0.25,
-    radius: 2.05,
+    insight: 'Publishes ~12 stabilized Reels every other day and 8 to 10 static posts.',
+    arcIndex: 1,
+    explodeLift: 0.34,
   },
   {
     id: 'bookingPortal',
     code: '03',
-    label: 'Reservation Folio Ledger',
+    titleWord: 'PORTAL',
+    tierName: 'Foundational',
+    label: 'Website Ordering Funnel',
     short: '03 Portal',
-    insight: 'Turns bio and search clicks into 60 second table and decor requests.',
-    angleRad: Math.PI * 0.5,
-    radius: 2.05,
+    insight: 'Links dedicated online platter ordering and table booking pages in bio.',
+    arcIndex: 2,
+    explodeLift: 0.22,
   },
   {
     id: 'localDiscovery',
     code: '04',
-    label: 'Gulshan Lantern Beacon',
+    titleWord: 'MAPS',
+    tierName: 'Growth',
+    label: 'Gulshan Maps Beacon',
     short: '04 Maps',
-    insight: 'Guides nearby Gulshan diners straight to your 2nd floor entrance.',
-    angleRad: Math.PI * 0.75,
-    radius: 2.05,
+    insight: 'Guides nearby Gulshan e Iqbal diners straight to your 2nd floor room.',
+    arcIndex: 3,
+    explodeLift: 0.48,
   },
   {
     id: 'metaAds',
     code: '05',
-    label: 'Celebration Archway',
+    titleWord: 'ADS',
+    tierName: 'Growth',
+    label: '3 Second Hook Ad Frame',
     short: '05 Ads',
-    insight: 'Targets local families for 10 to 100 guest celebrations and platters.',
-    angleRad: Math.PI,
-    radius: 2.05,
+    insight: 'Stops scrolling diners in 3 seconds and routes clicks to order pages.',
+    arcIndex: 4,
+    explodeLift: 0.48,
   },
   {
     id: 'whatsappFlow',
     code: '06',
-    label: 'Direct Courier Desk',
+    titleWord: 'FLOW',
+    tierName: 'Growth',
+    label: 'Direct Courier Terminal',
     short: '06 Flow',
-    insight: 'Routes commission free platter orders directly into WhatsApp.',
-    angleRad: Math.PI * 1.25,
-    radius: 2.05,
+    insight: 'Routes commission free platter and decor orders into WhatsApp.',
+    arcIndex: 5,
+    explodeLift: 0.22,
   },
   {
     id: 'reputationRetention',
     code: '07',
-    label: 'Creator & Review Vault',
+    titleWord: 'REVIEWS',
+    tierName: 'Retention',
+    label: 'Micro Influencer Crest',
     short: '07 Reviews',
-    insight: 'Vets creator storytelling and invites celebration hosts back.',
-    angleRad: Math.PI * 1.5,
-    radius: 2.05,
+    insight: 'Keeps micro influencers active while spacing collabs evenly each month.',
+    arcIndex: 6,
+    explodeLift: 0.34,
   },
   {
     id: 'executiveAnalytics',
     code: '08',
-    label: 'Central Growth Compass',
+    titleWord: 'BRIEF',
+    tierName: 'Retention',
+    label: 'Executive Growth Compass',
     short: '08 Brief',
-    insight: 'Unifies all seven digital levers into one monthly commercial brief.',
-    angleRad: Math.PI * 1.75,
-    radius: 2.05,
+    insight: 'Tracks real bookings, platter taps, and ROI in one monthly brief.',
+    arcIndex: 7,
+    explodeLift: 0.14,
   },
 ];
 
+function getCrescentTransform(
+  arcIndex: number,
+  explodeProgress: number,
+  isSelected: boolean,
+  explodeLift: number
+): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  normalX: number;
+  normalZ: number;
+} {
+  // Smooth open front-facing crescent arc (-54 deg to +54 deg)
+  const norm = (arcIndex / 7) * 2 - 1; // -1 .. +1
+  const theta = norm * 0.94;
+  const baseRadius = 2.48;
+  const radius = baseRadius + explodeProgress * 0.85 + (isSelected ? 0.26 : 0);
+
+  // Center of crescent pushed slightly back so monoliths curve around the focal emblem
+  const x = Math.sin(theta) * radius;
+  const z = Math.cos(theta) * radius - 1.35;
+  const y = 0.12 + explodeProgress * explodeLift + (isSelected ? 0.1 : 0);
+
+  // Face slightly inward toward the front viewer without hiding edge cards
+  const rotY = theta * 0.72;
+  return {
+    x,
+    y,
+    z,
+    rotY,
+    normalX: Math.sin(rotY),
+    normalZ: Math.cos(rotY),
+  };
+}
+
 function getCameraPreset(
   id: StationId | 'overview',
-  aspect = 1.6
+  aspect = 1.6,
+  explodeProgress = 0
 ): {
   cam: [number, number, number];
   target: [number, number, number];
 } {
-  const isCompactViewport = aspect < 1.15;
+  const isCompact = aspect < 1.15;
   if (id === 'overview') {
-    return isCompactViewport
-      ? { cam: [0, 6.2, 8.1], target: [0, 0.1, 0.2] }
-      : { cam: [0, 5.1, 6.5], target: [0, 0.15, 0.2] };
+    const lift = explodeProgress * 0.25;
+    return isCompact
+      ? { cam: [0, 3.55 + lift, 7.55], target: [0, 0.56 + lift * 0.5, 0.12] }
+      : { cam: [0, 2.75 + lift, 5.95], target: [0, 0.58 + lift * 0.5, 0.12] };
   }
   const spec = STATION_SPECS.find((s) => s.id === id) ?? STATION_SPECS[0];
-  const sx = Math.cos(spec.angleRad) * spec.radius;
-  const sz = Math.sin(spec.angleRad) * spec.radius;
-  const extraRadius = isCompactViewport ? 3.25 : 2.55;
-  const outX = Math.cos(spec.angleRad) * (spec.radius + extraRadius);
-  const outZ = Math.sin(spec.angleRad) * (spec.radius + extraRadius);
+  const tr = getCrescentTransform(spec.arcIndex, explodeProgress, true, spec.explodeLift);
+  const dist = isCompact ? 2.65 : 2.15;
   return {
-    cam: [outX, isCompactViewport ? 3.25 : 2.75, outZ],
-    target: [sx * 0.65, 0.35, sz * 0.65],
+    cam: [
+      tr.x + tr.normalX * dist,
+      tr.y + (isCompact ? 1.35 : 1.05),
+      tr.z + tr.normalZ * dist,
+    ],
+    target: [tr.x * 0.9, tr.y + 0.48, tr.z * 0.9],
   };
 }
 
-function createMarbleTexture(): THREE.CanvasTexture {
+function drawMonolithEmblem(ctx: CanvasRenderingContext2D, id: StationId, cx: number, cy: number) {
+  ctx.save();
+  ctx.strokeStyle = '#DFB05C';
+  ctx.fillStyle = '#DFB05C';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  switch (id) {
+    case 'visualBrand': {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 20);
+      ctx.lineTo(cx + 16, cy);
+      ctx.lineTo(cx, cy + 20);
+      ctx.lineTo(cx - 16, cy);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'dishStudio': {
+      ctx.strokeRect(cx - 32, cy - 22, 64, 44);
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, cy - 12);
+      ctx.lineTo(cx + 14, cy);
+      ctx.lineTo(cx - 8, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'bookingPortal': {
+      ctx.strokeRect(cx - 28, cy - 24, 56, 48);
+      ctx.fillRect(cx - 18, cy - 12, 36, 8);
+      ctx.fillRect(cx - 18, cy + 4, 24, 8);
+      break;
+    }
+    case 'localDiscovery': {
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 20, Math.PI * 0.85, Math.PI * 0.15, false);
+      ctx.lineTo(cx, cy + 30);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 7, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'metaAds': {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'whatsappFlow': {
+      ctx.beginPath();
+      ctx.moveTo(cx - 28, cy + 14);
+      ctx.lineTo(cx + 28, cy - 14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, cy - 16);
+      ctx.lineTo(cx + 28, cy - 14);
+      ctx.lineTo(cx + 22, cy + 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - 24, cy + 12, 7, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'reputationRetention': {
+      const offsets = [-22, 0, 22];
+      offsets.forEach((ox, idx) => {
+        const y = idx === 1 ? cy - 8 : cy + 4;
+        const r = idx === 1 ? 11 : 8;
+        ctx.beginPath();
+        ctx.moveTo(cx + ox, y - r);
+        ctx.lineTo(cx + ox + r * 0.7, y);
+        ctx.lineTo(cx + ox, y + r);
+        ctx.lineTo(cx + ox - r * 0.7, y);
+        ctx.closePath();
+        ctx.fill();
+      });
+      break;
+    }
+    case 'executiveAnalytics': {
+      ctx.fillRect(cx - 24, cy + 4, 10, 18);
+      ctx.fillRect(cx - 5, cy - 8, 10, 30);
+      ctx.fillRect(cx + 14, cy - 22, 10, 44);
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+function createPlaqueTexture(spec: StationSpec, maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Deep emerald card face with subtle top brass hairline and clean centered layout
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 384);
+    bgGrad.addColorStop(0, '#163D32');
+    bgGrad.addColorStop(1, '#0E2720');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 256, 384);
+
+    // Subtle brass inset border
+    ctx.strokeStyle = 'rgba(223, 176, 92, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(14, 14, 228, 356);
+
+    // Index badge text
+    ctx.fillStyle = '#DFB05C';
+    ctx.font = 'bold 42px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(spec.code, 128, 72);
+
+    // Hairline divider
+    ctx.strokeStyle = 'rgba(223, 176, 92, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(64, 112);
+    ctx.lineTo(192, 112);
+    ctx.stroke();
+
+    // Custom geometric emblem
+    drawMonolithEmblem(ctx, spec.id, 128, 198);
+
+    // Bold module keyword
+    ctx.fillStyle = '#FAF6EE';
+    ctx.font = '700 28px sans-serif';
+    ctx.fillText(spec.titleWord, 128, 294);
+
+    // Tier caption
+    ctx.fillStyle = '#B8CBBF';
+    ctx.font = '600 16px sans-serif';
+    ctx.fillText(spec.tierName.toUpperCase(), 128, 332);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createFloorStoneTexture(maxAniso: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#11251F';
+    ctx.fillStyle = '#0F241E';
     ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 24; i++) {
-      ctx.strokeStyle = i % 3 === 0 ? 'rgba(212, 161, 70, 0.15)' : 'rgba(255, 255, 255, 0.04)';
-      ctx.lineWidth = (i % 3) + 0.8;
+    ctx.strokeStyle = 'rgba(212, 161, 70, 0.12)';
+    ctx.lineWidth = 2;
+    for (let r = 90; r <= 240; r += 50) {
       ctx.beginPath();
-      let x = (i * 47) % 512;
-      ctx.moveTo(x, 0);
-      for (let step = 1; step <= 8; step++) {
-        x += Math.sin(step * 1.4 + i) * 34;
-        ctx.lineTo(x, step * 64);
-      }
+      ctx.arc(256, 256, r, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
   return tex;
 }
 
@@ -168,14 +376,37 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    const grad = ctx.createRadialGradient(128, 128, 18, 128, 128, 128);
-    grad.addColorStop(0, 'rgba(4, 10, 8, 0.72)');
-    grad.addColorStop(0.55, 'rgba(4, 10, 8, 0.25)');
-    grad.addColorStop(1, 'rgba(4, 10, 8, 0)');
+    const grad = ctx.createRadialGradient(128, 128, 20, 128, 128, 128);
+    grad.addColorStop(0, 'rgba(3, 9, 7, 0.72)');
+    grad.addColorStop(0.55, 'rgba(3, 9, 7, 0.28)');
+    grad.addColorStop(1, 'rgba(3, 9, 7, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
   }
   return new THREE.CanvasTexture(canvas);
+}
+
+function createArchSlabGeometry(width: number, height: number, depth: number): THREE.ExtrudeGeometry {
+  const hw = width / 2;
+  const archR = hw * 0.42;
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw, 0);
+  shape.lineTo(hw, 0);
+  shape.lineTo(hw, height - archR);
+  shape.quadraticCurveTo(hw, height, hw - archR, height);
+  shape.lineTo(-hw + archR, height);
+  shape.quadraticCurveTo(-hw, height, -hw, height - archR);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.015,
+    bevelSegments: 2,
+  });
+  geo.translate(0, 0, -depth / 2);
+  return geo;
 }
 
 const _rayMouse = new THREE.Vector2();
@@ -250,7 +481,7 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.14;
+    renderer.toneMappingExposure = 1.15;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -258,9 +489,9 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgHex = 0x0d1f1a;
+    const bgHex = 0x0b1c17;
     scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, 0.045);
+    scene.fog = new THREE.FogExp2(bgHex, 0.036);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -268,8 +499,8 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
     pmremGenerator.dispose();
 
     const aspect = width / Math.max(1, height);
-    const camera = new THREE.PerspectiveCamera(aspect < 1.1 ? 45 : 40, aspect, 0.1, 60);
-    const initialPreset = getCameraPreset('overview', aspect);
+    const camera = new THREE.PerspectiveCamera(aspect < 1.1 ? 45 : 38, aspect, 0.1, 60);
+    const initialPreset = getCameraPreset('overview', aspect, explodedAmount);
     camera.position.set(...initialPreset.cam);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -277,285 +508,202 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.minDistance = 3.2;
-    controls.maxDistance = 11.2;
-    controls.minPolarAngle = 0.32;
+    controls.minDistance = 2.1;
+    controls.maxDistance = 11.0;
+    controls.minPolarAngle = 0.28;
     controls.maxPolarAngle = Math.PI / 2 - 0.08;
 
-    const hemiLight = new THREE.HemisphereLight(0xbcd4d8, 0x2a1c12, 0.78);
+    const hemiLight = new THREE.HemisphereLight(0xd2e6e1, 0x24160e, 0.85);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffe7c2, 2.25);
-    keyLight.position.set(4.5, 7.5, 4.0);
+    const keyLight = new THREE.DirectionalLight(0xffe7c2, 2.3);
+    keyLight.position.set(4.5, 7.2, 5.2);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 20;
+      keyLight.shadow.camera.left = -4.8;
+      keyLight.shadow.camera.right = 4.8;
+      keyLight.shadow.camera.top = 4.2;
+      keyLight.shadow.camera.bottom = -4.2;
       keyLight.shadow.bias = -0.0005;
       keyLight.shadow.normalBias = 0.02;
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x6fb8a4, 0.92);
-    rimLight.position.set(-5.0, 4.0, -4.5);
+    const rimLight = new THREE.DirectionalLight(0x6fb8a4, 0.95);
+    rimLight.position.set(-4.8, 4.0, -4.5);
     scene.add(rimLight);
 
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const softbox = new THREE.RectAreaLight(0xfff1d6, 2.2, 5.2, 2.6);
-      softbox.position.set(0, 5.3, 1.5);
-      softbox.lookAt(0, 0.2, 0);
+      const softbox = new THREE.RectAreaLight(0xfff1d6, 2.1, 5.8, 2.4);
+      softbox.position.set(0, 4.8, 3.2);
+      softbox.lookAt(0, 0.6, 0);
       scene.add(softbox);
     }
 
-    const marbleTex = createMarbleTexture();
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const floorTex = createFloorStoneTexture(maxAniso);
     const shadowTex = createContactShadowTexture();
+    const plaqueTextures: THREE.CanvasTexture[] = [];
 
-    const matDarkWalnut = new THREE.MeshStandardMaterial({ color: 0x261a14, roughness: 0.72, metalness: 0.08 });
-    const matEmeraldMarble = new THREE.MeshStandardMaterial({
+    const matFloor = new THREE.MeshStandardMaterial({ color: 0x091612, roughness: 0.92, metalness: 0.04 });
+    const matGalleryStage = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      map: marbleTex,
-      roughness: 0.28,
+      map: floorTex,
+      roughness: 0.45,
       metalness: 0.12,
     });
-    const matEmeraldVelvet = new THREE.MeshStandardMaterial({ color: 0x134234, roughness: 0.88, metalness: 0.02 });
+    const matWalnut = new THREE.MeshStandardMaterial({ color: 0x261811, roughness: 0.76, metalness: 0.06 });
+    const matMatteSlate = new THREE.MeshStandardMaterial({ color: 0x152721, roughness: 0.66, metalness: 0.12 });
     const matBrushedBrass = new THREE.MeshPhysicalMaterial({
       color: 0xd4a146,
       roughness: 0.22,
       metalness: 0.92,
-      clearcoat: 0.25,
+      clearcoat: 0.22,
     });
     const matHammeredCopper = new THREE.MeshPhysicalMaterial({
       color: 0xb86434,
-      roughness: 0.3,
+      roughness: 0.28,
       metalness: 0.88,
-      clearcoat: 0.22,
+      clearcoat: 0.2,
     });
-    const matAmberGlow = new THREE.MeshStandardMaterial({
-      color: 0xffb347,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.95,
-      roughness: 0.3,
-      metalness: 0.1,
-    });
-    const matCream = new THREE.MeshStandardMaterial({ color: 0xf7f1e3, roughness: 0.65, metalness: 0.02 });
-    const matFloor = new THREE.MeshStandardMaterial({ color: 0x0b1a16, roughness: 0.88, metalness: 0.05 });
 
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 48), matFloor);
+    // Studio floor + soft grounded contact shadow
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(15, 48), matFloor);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.25;
+    floor.position.y = -0.02;
     floor.receiveShadow = true;
     scene.add(floor);
 
     const contactShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(8.2, 8.2),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.65 })
+      new THREE.CircleGeometry(4.2, 40),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.7 })
     );
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.y = -0.23;
+    contactShadow.position.y = 0;
     scene.add(contactShadow);
 
-    // Architectural Dastarkhwan Plinth
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.95, 0.24, 32), matDarkWalnut);
-    pedestal.position.y = -0.13;
-    pedestal.receiveShadow = true;
-    scene.add(pedestal);
+    // Clean Crescent Gallery Plinth Platform
+    const stageBase = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.8, 0.1, 64), matWalnut);
+    stageBase.position.set(0, 0.05, -0.35);
+    stageBase.receiveShadow = true;
+    scene.add(stageBase);
 
-    const tableDeck = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.15, 0.16, 48), matEmeraldMarble);
-    tableDeck.position.y = 0.04;
-    tableDeck.receiveShadow = true;
-    tableDeck.castShadow = true;
-    scene.add(tableDeck);
+    const stageTop = new THREE.Mesh(new THREE.CylinderGeometry(3.52, 3.55, 0.03, 64), matGalleryStage);
+    stageTop.position.set(0, 0.115, -0.35);
+    stageTop.receiveShadow = true;
+    scene.add(stageTop);
 
-    const outerBrassRim = new THREE.Mesh(new THREE.TorusGeometry(3.08, 0.045, 16, 64), matBrushedBrass);
-    outerBrassRim.rotation.x = Math.PI / 2;
-    outerBrassRim.position.y = 0.11;
-    scene.add(outerBrassRim);
+    const stageTrim = new THREE.Mesh(new THREE.TorusGeometry(3.56, 0.026, 12, 80), matBrushedBrass);
+    stageTrim.rotation.x = Math.PI / 2;
+    stageTrim.position.set(0, 0.125, -0.35);
+    scene.add(stageTrim);
 
-    const orbitalTrackRing = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.02, 12, 64), matBrushedBrass);
-    orbitalTrackRing.rotation.x = Math.PI / 2;
-    orbitalTrackRing.position.y = 0.13;
-    scene.add(orbitalTrackRing);
+    // Subtle Center Khansamaa Architectural Crest Medallion on Stage Floor
+    const centerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.05, 32), matWalnut);
+    centerPad.position.set(0, 0.14, 0.25);
+    scene.add(centerPad);
 
-    // Central Khansamaa Hammered Copper & Brass Handi Centerpiece
-    const centerGroup = new THREE.Group();
-    centerGroup.position.set(0, 0.12, 0);
-    const centerProfile = [
-      new THREE.Vector2(0.01, 0.02),
-      new THREE.Vector2(0.32, 0.03),
-      new THREE.Vector2(0.56, 0.2),
-      new THREE.Vector2(0.6, 0.36),
-      new THREE.Vector2(0.48, 0.5),
-      new THREE.Vector2(0.52, 0.54),
-      new THREE.Vector2(0.44, 0.55),
-    ];
-    const centerVessel = new THREE.Mesh(new THREE.LatheGeometry(centerProfile, 36), matHammeredCopper);
-    centerVessel.castShadow = true;
-    centerGroup.add(centerVessel);
+    const centerRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.022, 12, 36), matBrushedBrass);
+    centerRing.rotation.x = Math.PI / 2;
+    centerRing.position.set(0, 0.17, 0.25);
+    scene.add(centerRing);
 
-    const centerSaffronCore = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 24), matAmberGlow);
-    centerSaffronCore.position.y = 0.44;
-    centerGroup.add(centerSaffronCore);
+    const centerSeal = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), matHammeredCopper);
+    centerSeal.position.set(0, 0.29, 0.25);
+    centerSeal.castShadow = true;
+    scene.add(centerSeal);
 
-    const centerLidGroup = new THREE.Group();
-    centerLidGroup.position.y = 0.54;
-    const centerDome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.48, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.48),
-      matBrushedBrass
-    );
-    centerDome.scale.set(1, 0.58, 1);
-    centerLidGroup.add(centerDome);
-    const centerFinial = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), matBrushedBrass);
-    centerFinial.position.y = 0.32;
-    centerLidGroup.add(centerFinial);
-    centerGroup.add(centerLidGroup);
-    scene.add(centerGroup);
+    // Shared Monolith Geometries
+    const slabGeo = createArchSlabGeometry(0.54, 0.88, 0.075);
+    const frameGeo = createArchSlabGeometry(0.58, 0.91, 0.052);
+    const faceGeo = new THREE.PlaneGeometry(0.48, 0.78);
+    const spineGeo = new THREE.BoxGeometry(0.14, 0.74, 0.045);
+    const beaconGeo = new THREE.BoxGeometry(0.32, 0.024, 0.035);
+    const guidePinGeo = new THREE.CylinderGeometry(0.016, 0.016, 1, 10);
+    const socketGeo = new THREE.CylinderGeometry(0.18, 0.21, 0.03, 20);
 
-    // 8 Orbital Service Nodes around the central handi
-    const stationGroups = new Map<StationId, THREE.Group>();
-    const stationBaseY = new Map<StationId, number>();
-    const stationAngles = new Map<StationId, number>();
-    const stationRadii = new Map<StationId, number>();
-    const stationRings = new Map<StationId, THREE.Mesh>();
-    const stationFilaments = new Map<StationId, THREE.Mesh>();
+    const monolithGroups = new Map<StationId, THREE.Group>();
+    const monolithBeacons = new Map<StationId, THREE.Mesh>();
+    const monolithFrames = new Map<StationId, THREE.Mesh>();
+    const guidePins = new Map<StationId, THREE.Mesh>();
+    const floorSockets = new Map<StationId, THREE.Mesh>();
     const clickProxies: THREE.Mesh[] = [];
 
-    function buildSculptForStation(spec: StationSpec): THREE.Group {
-      const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.08, 24), matEmeraldVelvet);
-      base.position.y = 0.04;
-      base.castShadow = true;
-      g.add(base);
-
-      switch (spec.id) {
-        case 'visualBrand': {
-          const dome = new THREE.Mesh(
-            new THREE.SphereGeometry(0.24, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2),
-            matBrushedBrass
-          );
-          dome.position.y = 0.08;
-          g.add(dome);
-          const finial = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matBrushedBrass);
-          finial.position.y = 0.34;
-          g.add(finial);
-          break;
-        }
-        case 'dishStudio': {
-          const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.22, 18), matHammeredCopper);
-          pot.position.y = 0.19;
-          g.add(pot);
-          const flame = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 10), matAmberGlow);
-          flame.position.y = 0.4;
-          g.add(flame);
-          break;
-        }
-        case 'bookingPortal': {
-          const folio = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.04), matCream);
-          folio.position.set(0, 0.22, 0);
-          folio.rotation.x = -0.35;
-          g.add(folio);
-          break;
-        }
-        case 'localDiscovery': {
-          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.28, 8), matAmberGlow);
-          core.position.y = 0.22;
-          g.add(core);
-          const roof = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 8), matBrushedBrass);
-          roof.position.y = 0.44;
-          g.add(roof);
-          break;
-        }
-        case 'metaAds': {
-          const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.36, 0.07), matBrushedBrass);
-          pillarL.position.set(-0.15, 0.24, 0);
-          const pillarR = pillarL.clone();
-          pillarR.position.x = 0.15;
-          const beam = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.07, 0.09), matBrushedBrass);
-          beam.position.set(0, 0.44, 0);
-          g.add(pillarL, pillarR, beam);
-          break;
-        }
-        case 'whatsappFlow': {
-          const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 16), matDarkWalnut);
-          plinth.position.y = 0.14;
-          const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), matBrushedBrass);
-          node.position.y = 0.34;
-          g.add(plinth, node);
-          break;
-        }
-        case 'reputationRetention': {
-          for (let i = 0; i < 3; i++) {
-            const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), matAmberGlow);
-            star.position.set((i - 1) * 0.14, 0.25 + (i === 1 ? 0.08 : 0), 0);
-            g.add(star);
-          }
-          break;
-        }
-        case 'executiveAnalytics': {
-          const compassRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 10, 28), matBrushedBrass);
-          compassRing.rotation.x = Math.PI / 2;
-          compassRing.position.y = 0.2;
-          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), matBrushedBrass);
-          gem.position.y = 0.34;
-          g.add(compassRing, gem);
-          break;
-        }
-      }
-
-      const ringMat = new THREE.MeshStandardMaterial({
-        color: 0xd4a146,
-        emissive: 0x000000,
-        roughness: 0.28,
-        metalness: 0.85,
-      });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.022, 10, 32), ringMat);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.015;
-      g.add(ring);
-
-      stationRings.set(spec.id, ring);
-      return g;
-    }
-
     STATION_SPECS.forEach((spec) => {
-      const sx = Math.cos(spec.angleRad) * spec.radius;
-      const sz = Math.sin(spec.angleRad) * spec.radius;
+      const grp = new THREE.Group();
 
-      const grp = buildSculptForStation(spec);
-      grp.position.set(sx, 0.12, sz);
-      scene.add(grp);
+      // 1. Brass perimeter frame
+      const frameMat = matBrushedBrass.clone();
+      const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+      frameMesh.castShadow = true;
+      frameMesh.receiveShadow = true;
+      grp.add(frameMesh);
+      monolithFrames.set(spec.id, frameMesh);
 
-      stationGroups.set(spec.id, grp);
-      stationBaseY.set(spec.id, 0.12);
-      stationAngles.set(spec.id, spec.angleRad);
-      stationRadii.set(spec.id, spec.radius);
+      // 2. Matte emerald core slab
+      const slabMesh = new THREE.Mesh(slabGeo, matMatteSlate);
+      slabMesh.castShadow = true;
+      slabMesh.receiveShadow = true;
+      grp.add(slabMesh);
 
-      // Conduit filament from centerpiece handi to orbital node
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.16, 0),
-        new THREE.Vector3(sx * 0.5, 0.18, sz * 0.5),
-        new THREE.Vector3(sx, 0.15, sz),
-      ]);
-      const filamentMat = new THREE.MeshStandardMaterial({
-        color: 0x8f6b2e,
-        emissive: 0xd4a146,
-        emissiveIntensity: 0.12,
-        roughness: 0.3,
-        metalness: 0.8,
+      // 3. Crisp legible front plaque face
+      const plaqueTex = createPlaqueTexture(spec, maxAniso);
+      plaqueTextures.push(plaqueTex);
+      const faceMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: plaqueTex,
+        roughness: 0.48,
+        metalness: 0.08,
       });
-      const filament = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.014, 8, false), filamentMat);
-      scene.add(filament);
-      stationFilaments.set(spec.id, filament);
+      const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+      faceMesh.position.set(0, 0.43, 0.056);
+      grp.add(faceMesh);
 
-      // Invisible click collider
+      // 4. Hammered copper rear architectural spine
+      const spineMesh = new THREE.Mesh(spineGeo, matHammeredCopper);
+      spineMesh.position.set(0, 0.42, -0.052);
+      grp.add(spineMesh);
+
+      // 5. Top glowing status crown bar
+      const beaconMat = new THREE.MeshStandardMaterial({
+        color: 0x3f5e53,
+        emissive: 0x000000,
+        roughness: 0.3,
+        metalness: 0.2,
+      });
+      const beaconMesh = new THREE.Mesh(beaconGeo, beaconMat);
+      beaconMesh.position.set(0, 0.92, 0);
+      grp.add(beaconMesh);
+      monolithBeacons.set(spec.id, beaconMesh);
+
+      // 6. Click collider on layer 1
       const proxy = new THREE.Mesh(
-        new THREE.SphereGeometry(0.5, 10, 10),
+        new THREE.BoxGeometry(0.62, 0.98, 0.24),
         new THREE.MeshBasicMaterial({ visible: false })
       );
-      proxy.position.set(sx, 0.42, sz);
+      proxy.position.set(0, 0.46, 0);
       proxy.layers.set(1);
       proxy.userData.stationId = spec.id;
-      scene.add(proxy);
+      grp.add(proxy);
       clickProxies.push(proxy);
+
+      scene.add(grp);
+      monolithGroups.set(spec.id, grp);
+
+      // Grounded brass floor socket + vertical guide pin when expanded
+      const socket = new THREE.Mesh(socketGeo, matWalnut);
+      socket.receiveShadow = true;
+      scene.add(socket);
+      floorSockets.set(spec.id, socket);
+
+      const pin = new THREE.Mesh(guidePinGeo, matBrushedBrass);
+      pin.visible = false;
+      scene.add(pin);
+      guidePins.set(spec.id, pin);
     });
 
     const targetCamPos = new THREE.Vector3(...initialPreset.cam);
@@ -572,18 +720,51 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
       const activeId = activeStationRef.current;
       const highlighted = new Set(highlightedRef.current);
 
-      stationRings.forEach((ring, id) => {
-        const mat = ring.material as THREE.MeshStandardMaterial;
-        const isActive = id === activeId;
-        const isPriorityMatch = highlighted.has(id);
-        mat.emissive.setHex(isActive ? 0xf5b942 : isPriorityMatch ? 0x3b8a6b : 0x000000);
-        mat.emissiveIntensity = isActive ? 1.15 : isPriorityMatch ? 0.55 : 0;
-      });
+      STATION_SPECS.forEach((spec) => {
+        const isActive = spec.id === activeId;
+        const isPriority = highlighted.has(spec.id);
 
-      stationFilaments.forEach((filament, id) => {
-        const mat = filament.material as THREE.MeshStandardMaterial;
-        const isActive = id === activeId || highlighted.has(id);
-        mat.emissiveIntensity = isActive ? 0.95 : 0.12;
+        const beacon = monolithBeacons.get(spec.id);
+        if (beacon) {
+          const mat = beacon.material as THREE.MeshStandardMaterial;
+          mat.color.setHex(isActive ? 0xffcf70 : isPriority ? 0xd4a146 : 0x3b584d);
+          mat.emissive.setHex(isActive ? 0xf59e0b : isPriority ? 0x6b9e7e : 0x000000);
+          mat.emissiveIntensity = isActive ? 1.55 : isPriority ? 0.55 : 0;
+        }
+
+        const frame = monolithFrames.get(spec.id);
+        if (frame) {
+          const mat = frame.material as THREE.MeshPhysicalMaterial;
+          mat.emissive.setHex(isActive ? 0x8f5d14 : 0x000000);
+          mat.emissiveIntensity = isActive ? 0.55 : 0;
+        }
+      });
+    }
+
+    function layoutCrescent(progress: number) {
+      const activeId = activeStationRef.current;
+      STATION_SPECS.forEach((spec) => {
+        const grp = monolithGroups.get(spec.id);
+        const socket = floorSockets.get(spec.id);
+        const pin = guidePins.get(spec.id);
+        if (!grp || !socket || !pin) return;
+
+        const isActive = spec.id === activeId;
+        const tr = getCrescentTransform(spec.arcIndex, progress, isActive, spec.explodeLift);
+
+        grp.position.set(tr.x, tr.y, tr.z);
+        grp.rotation.y = tr.rotY;
+
+        socket.position.set(tr.x, 0.135, tr.z);
+
+        const rise = tr.y - 0.135;
+        if (rise > 0.02) {
+          pin.visible = true;
+          pin.scale.set(1, rise, 1);
+          pin.position.set(tr.x, 0.135 + rise * 0.5, tr.z);
+        } else {
+          pin.visible = false;
+        }
       });
     }
 
@@ -648,18 +829,7 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
           if (Math.abs(explodedCurrent - desiredExplode) > 0.005) needsMore = true;
         }
 
-        // Lift central handi lid & separate orbital nodes smoothly based on explode slider
-        centerLidGroup.position.y = 0.54 + explodedCurrent * 0.58;
-        centerGroup.position.y = 0.12 + explodedCurrent * 0.18;
-
-        STATION_SPECS.forEach((spec, idx) => {
-          const grp = stationGroups.get(spec.id);
-          if (!grp) return;
-          const r = spec.radius + explodedCurrent * 0.52;
-          const yLift = 0.12 + explodedCurrent * (0.25 + (idx % 3) * 0.22);
-          grp.position.set(Math.cos(spec.angleRad) * r, yLift, Math.sin(spec.angleRad) * r);
-        });
-
+        layoutCrescent(explodedCurrent);
         controls.update();
         renderer.render(scene, camera);
 
@@ -676,7 +846,7 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
       applyVisualHighlights();
       if (camPreset) {
         const aspectNow = (container.clientWidth || 960) / Math.max(1, container.clientHeight || 520);
-        const preset = getCameraPreset(camPreset, aspectNow);
+        const preset = getCameraPreset(camPreset, aspectNow, explodedRef.current);
         targetCamPos.set(...preset.cam);
         targetLookAt.set(...preset.target);
         camAnimating = true;
@@ -741,23 +911,33 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
     renderer.domElement.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
 
+    let lastW = width;
+    let lastH = height;
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || 960;
       const h = container.clientHeight || 520;
+      if (w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
       const nextAspect = w / Math.max(1, h);
       camera.aspect = nextAspect;
-      camera.fov = nextAspect < 1.1 ? 45 : 40;
+      camera.fov = nextAspect < 1.1 ? 45 : 38;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      controls.update();
       requestRender();
     };
     window.addEventListener('resize', onResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => onResize()) : null;
+    resizeObserver?.observe(container);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
+    layoutCrescent(explodedCurrent);
     applyVisualHighlights();
     requestRender();
 
@@ -765,6 +945,7 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', onResize);
       controls.removeEventListener('start', onControlStart);
       controls.removeEventListener('change', onControlChange);
@@ -773,8 +954,9 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       controls.dispose();
       envTex.dispose();
-      marbleTex.dispose();
+      floorTex.dispose();
       shadowTex.dispose();
+      plaqueTextures.forEach((t) => t.dispose());
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
           obj.geometry.dispose();
@@ -797,22 +979,22 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
       <div
         data-testid="khansamaa-3d-stage"
         data-active-station={activeStationId}
-        className="relative w-full h-[380px] sm:h-[440px] lg:h-[520px] rounded-xl overflow-hidden bg-[#0D1F1A] border border-[#24433A]"
+        className="relative w-full h-[380px] sm:h-[440px] lg:h-[520px] rounded-xl overflow-hidden bg-[#0B1C17] border border-[#24433A]"
       >
         <div ref={mountRef} className="w-full h-full" />
 
-        {/* Top-Left Readout */}
+        {/* Top-Left Active Module Readout */}
         <div className="pointer-events-none absolute top-3 left-3 right-3 sm:right-auto sm:top-4 sm:left-4 sm:max-w-sm rounded-lg bg-[#0B1915]/92 border border-[#2D5045] px-3 py-2 sm:px-4 sm:py-3 text-[#FAF8F4]">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#D4A146]">
-            <span>{hoveredStation ? 'Inspecting Station' : 'Active Orbital Service'}</span>
+            <span>{hoveredStation ? 'Inspecting Module' : `${displayedSpec.tierName} Module`}</span>
             <span aria-hidden="true">·</span>
             <span>{displayedSpec.code} {displayedSpec.label}</span>
           </div>
           <p className="mt-1 text-xs sm:text-sm text-[#E8E4DB] leading-snug">{displayedSpec.insight}</p>
         </div>
 
-        {/* Collapsible 8-Node Dock */}
-        <div className="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 w-[min(860px,96%)] flex flex-col items-center">
+        {/* Collapsible 8-Module Dock */}
+        <div className="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 w-[min(920px,97%)] flex flex-col items-center">
           <button
             type="button"
             onClick={() => setDockCollapsed((v) => !v)}
@@ -822,7 +1004,7 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
             {dockCollapsed ? (
               <>
                 <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Show 8 Orbital Stations</span>
+                <span>Show 8 Growth Modules</span>
               </>
             ) : (
               <>
@@ -833,8 +1015,8 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
           </button>
 
           {!dockCollapsed && (
-            <div className="w-full rounded-xl bg-[#0B1915]/95 border border-[#2D5045] p-2 sm:px-2.5 sm:py-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5">
-              <div className="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1">
+            <div className="w-full rounded-xl bg-[#0B1915]/95 border border-[#2D5045] p-2 sm:px-2.5 sm:py-1.5 flex flex-col md:flex-row md:items-center justify-between gap-1.5">
+              <div className="grid grid-cols-4 md:flex md:flex-nowrap items-center gap-1">
                 {STATION_SPECS.map((spec) => {
                   const isActive = activeStationId === spec.id;
                   const isHighlighted = highlightedStations.includes(spec.id);
@@ -846,7 +1028,7 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
                         if (soundEnabled) brandAudio.playStationChord(spec.id);
                         onSelectStation(spec.id);
                       }}
-                      className={`px-1.5 sm:px-2 py-1.5 sm:py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center ${
+                      className={`px-1.5 py-1.5 md:py-1 rounded-md text-[10px] xl:text-[10.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center ${
                         isActive
                           ? 'bg-[#C9933B] text-[#0D1F1A]'
                           : isHighlighted
@@ -894,16 +1076,16 @@ export const KhansamaaStage3D: React.FC<KhansamaaStage3DProps> = ({
         </div>
       </div>
 
-      {/* Exploded Layer Separation Control below 3D Canvas */}
+      {/* Expand Crescent Formation Slider */}
       <div className="rounded-xl bg-white border border-[#E4DDD0] px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-2 text-xs text-[#14362D]">
-          <Sparkles className="w-4 h-4 text-[#8C621F] shrink-0" aria-hidden="true" />
-          <span className="font-semibold">Explode System Architecture Layers</span>
+          <Layers className="w-4 h-4 text-[#8C621F] shrink-0" aria-hidden="true" />
+          <span className="font-semibold">Expand 8 Module Crescent</span>
         </div>
         <div className="flex items-center gap-3 flex-1 max-w-md">
           <input
             type="range"
-            aria-label="Explode 3D architecture layers"
+            aria-label="Expand 3D crescent formation"
             data-testid="explode-slider"
             min={0}
             max={100}

@@ -40,13 +40,20 @@ function quadBezier(p0: number, p1: number, p2: number, u: number): number {
   return inv * inv * p0 + 2 * inv * u * p1 + u * u * p2;
 }
 
+export interface DivePoseOptions {
+  startCamPos?: [number, number, number];
+  startTarget?: [number, number, number];
+  startFovDeg?: number;
+}
+
 /**
  * Pure deterministic 2.45s entrance dive choreography driven by wall clock elapsed seconds.
  * Safe for low FPS and software WebGL because progress maps directly from elapsed wall time.
  */
 export function evaluateDivePose(
   elapsedSec: number,
-  durationSec: number = DIVE_DURATION_SEC
+  durationSec: number = DIVE_DURATION_SEC,
+  options?: DivePoseOptions
 ): DivePose {
   const safeDuration = durationSec > 0 && Number.isFinite(durationSec) ? durationSec : DIVE_DURATION_SEC;
   const t = clamp01(elapsedSec / safeDuration);
@@ -66,20 +73,23 @@ export function evaluateDivePose(
 
   const vortexGlow = smoothstep(0.24, 0.62, t);
 
-  // Stage D (0.36 -> 1.00): Camera arcs overhead on a quadratic Bezier curve and plunges into the handi
+  // Stage D (0.36 -> 1.00): Camera arcs overhead on a quadratic Bezier curve and plunges safely above the mandala disc
+  const startCam = options?.startCamPos ?? [0, 2.25, 4.95];
+  const startLook = options?.startTarget ?? [0, 0.56, 0.15];
+  const baseFov = options?.startFovDeg ?? 40;
+
   const camU = smoothstep(0.36, 1.0, t);
-  // Start: [0, 2.25, 4.95], Control overhead: [0, 4.25, 2.1], Plunge core: [0, 0.55, 0.02]
-  const camX = quadBezier(0, 0.16, 0, camU);
-  const camY = quadBezier(2.25, 4.25, 0.55, camU);
-  const camZ = quadBezier(4.95, 2.1, 0.02, camU);
+  const camX = quadBezier(startCam[0], startCam[0] * 0.35, 0, camU);
+  const camY = quadBezier(startCam[1], Math.max(startCam[1] + 1.4, 4.15), 0.92, camU);
+  const camZ = quadBezier(startCam[2], startCam[2] * 0.42, 0.08, camU);
 
-  // Look target smoothly shifts from below vessel center [0, 0.56, 0.15] down into the glowing core [0, 0.12, 0]
-  const lookY = quadBezier(0.56, 0.68, 0.12, camU);
-  const lookZ = quadBezier(0.15, 0.08, 0.0, camU);
+  const lookX = quadBezier(startLook[0], startLook[0] * 0.3, 0, camU);
+  const lookY = quadBezier(startLook[1], 0.72, 0.64, camU);
+  const lookZ = quadBezier(startLook[2], startLook[2] * 0.45, 0, camU);
 
-  // FOV widens smoothly by +34 degrees (40 -> 74) during final plunge
+  // FOV widens smoothly by +34 degrees during final plunge
   const plungeU = smoothstep(0.54, 1.0, t);
-  const fovDeg = 40 + plungeU * 34;
+  const fovDeg = baseFov + plungeU * 34;
 
   // Warm golden veil crossfade to Chapter 01
   const veilOpacity = smoothstep(0.8, 1.0, t);
@@ -91,7 +101,7 @@ export function evaluateDivePose(
     steamIntensity,
     vortexGlow,
     cameraPos: [camX, camY, camZ],
-    lookAt: [0, lookY, lookZ],
+    lookAt: [lookX, lookY, lookZ],
     fovDeg,
     veilOpacity,
     completed: t >= 1,

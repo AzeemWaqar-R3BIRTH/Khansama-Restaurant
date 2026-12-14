@@ -134,7 +134,7 @@ export function generatePlainTextBrief(payload: BriefExportPayload): string {
     `  Operational Benefit: ${focusedService.I_operationalBenefits.join(' ')}`,
     `  Owner Peace of Mind: ${focusedService.J_timeSavingsPeaceOfMind}`,
     '',
-    '5. DIRECT KARACHI RIVAL BENCHMARKS',
+    '5. DIRECT GULSHAN E IQBAL RIVAL BENCHMARKS',
     ...DIRECT_RIVALS.map((r) => `* ${r.name}: ${r.khansamaaOpportunity}`),
     '',
     '6. CENTRALIZED EXECUTION & OWNER PEACE OF MIND',

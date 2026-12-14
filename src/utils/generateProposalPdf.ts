@@ -235,7 +235,7 @@ export function downloadBrandedProposalPdf(payload: BriefExportPayload): void {
   addParagraph(recommendation.rationale);
 
   // Chapter 02 Direct Rivals
-  addSectionHeading('Chapter 02 · Competitive Landscape', '5 Direct Karachi Dining Rivals & Khansamaa Advantage');
+  addSectionHeading('Chapter 02 · Competitive Landscape', '4 Direct Gulshan Dining Rivals & Khansamaa Advantage');
   for (const rival of DIRECT_RIVALS) {
     ensureSpace(34);
     doc.setFont('helvetica', 'bold');

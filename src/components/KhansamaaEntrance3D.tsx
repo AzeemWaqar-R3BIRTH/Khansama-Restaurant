@@ -135,6 +135,9 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
   const completedRef = useRef(false);
   const onEnterRef = useRef(onEnterProposal);
   const startDiveFnRef = useRef<(() => void) | null>(null);
+  const diveStartCamPosRef = useRef<[number, number, number]>([0, 2.25, 4.95]);
+  const diveStartTargetRef = useRef<[number, number, number]>([0, 0.56, 0.15]);
+  const diveStartFovRef = useRef<number>(40);
 
   useEffect(() => {
     onEnterRef.current = onEnterProposal;
@@ -229,8 +232,8 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
     controls.maxDistance = 7.4;
     controls.minPolarAngle = 0.4;
     controls.maxPolarAngle = Math.PI / 2 - 0.12;
-    controls.autoRotate = !isSoftwareGl;
-    controls.autoRotateSpeed = 0.45;
+    controls.autoRotate = false;
+    controls.update();
 
     // 3-point atmospheric Mughlai hospitality lighting
     const hemiLight = new THREE.HemisphereLight(0xc2d8cf, 0x2a180d, 0.78);
@@ -562,7 +565,11 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
 
         if (divingRef.current && !completedRef.current) {
           const elapsedSec = (performance.now() - diveStartTimeRef.current) / 1000;
-          const pose = evaluateDivePose(elapsedSec, DIVE_DURATION_SEC);
+          const pose = evaluateDivePose(elapsedSec, DIVE_DURATION_SEC, {
+            startCamPos: diveStartCamPosRef.current,
+            startTarget: diveStartTargetRef.current,
+            startFovDeg: diveStartFovRef.current,
+          });
 
           claspPivot.rotation.x = pose.claspAngleRad;
           // Negative X rotation swings rear-hinged lid backwards away from viewer (~118 deg)
@@ -582,6 +589,7 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
 
           camera.position.set(...pose.cameraPos);
           controls.target.set(...pose.lookAt);
+          camera.lookAt(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
           if (Math.abs(camera.fov - pose.fovDeg) > 0.05) {
             camera.fov = pose.fovDeg;
             camera.updateProjectionMatrix();
@@ -616,6 +624,10 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
     startDiveFnRef.current = () => {
       if (divingRef.current) return;
       divingRef.current = true;
+      controls.update();
+      diveStartCamPosRef.current = [camera.position.x, camera.position.y, camera.position.z];
+      diveStartTargetRef.current = [controls.target.x, controls.target.y, controls.target.z];
+      diveStartFovRef.current = camera.fov;
       controls.enabled = false;
       controls.autoRotate = false;
       diveStartTimeRef.current = performance.now();
@@ -628,10 +640,15 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
     };
     controls.addEventListener('change', onControlChange);
 
+    let lastW = width;
+    let lastH = height;
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
+      if (w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
       const nextAspect = w / Math.max(1, h);
       camera.aspect = nextAspect;
       if (!divingRef.current) {
@@ -646,6 +663,9 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
       requestRender();
     };
     window.addEventListener('resize', onResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => onResize()) : null;
+    resizeObserver?.observe(container);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -656,6 +676,7 @@ export const KhansamaaEntrance3D: React.FC<KhansamaaEntrance3DProps> = ({
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', onResize);
       controls.removeEventListener('change', onControlChange);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);

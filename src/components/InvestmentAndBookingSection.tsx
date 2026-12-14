@@ -73,7 +73,7 @@ export const InvestmentAndBookingSection: React.FC<InvestmentAndBookingSectionPr
               className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#14362D]"
               style={{ textWrap: 'balance' }}
             >
-              Transparent PKR 165,000 / month retainer across all eight core service modules
+              Transparent PKR 350,000 / month retainer across all eight core service modules
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#47524D] leading-relaxed">
               Every module below maps directly to the leaks audited in Chapters 01 through 07. Fixed management fees stay cleanly separated from your chosen Meta ad spend budget.

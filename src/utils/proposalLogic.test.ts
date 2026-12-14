@@ -64,6 +64,29 @@ test('evaluateDivePose clamps strictly to [0, 1] and completes 2.45s brass lid &
   assert.equal(after.fovDeg, 74); // base 40 + 34 deg widening
   assert.equal(after.veilOpacity, 1);
   assert.equal(after.completed, true);
+  assert.ok(after.cameraPos[1] > 0.68, 'camera should stay safely above interior spice mandala disc');
+
+  // Ensure custom orbited desktop camera framing blends smoothly without snapping
+  const orbitedStart = evaluateDivePose(0, DIVE_DURATION_SEC, {
+    startCamPos: [3.2, 2.25, 3.7],
+    startTarget: [0, 0.56, 0.15],
+    startFovDeg: 40,
+  });
+  assert.deepEqual(orbitedStart.cameraPos, [3.2, 2.25, 3.7]);
+  const orbitedEnd = evaluateDivePose(DIVE_DURATION_SEC, DIVE_DURATION_SEC, {
+    startCamPos: [3.2, 2.25, 3.7],
+    startTarget: [0, 0.56, 0.15],
+    startFovDeg: 40,
+  });
+  assert.deepEqual(orbitedEnd.cameraPos, [0, 0.92, 0.08]);
+  assert.deepEqual(orbitedEnd.lookAt, [0, 0.64, 0]);
+
+  // Centered starts must keep zero horizontal drift throughout the entire dive
+  for (const frac of [0, 0.15, 0.35, 0.55, 0.75, 0.9, 1]) {
+    const sample = evaluateDivePose(DIVE_DURATION_SEC * frac, DIVE_DURATION_SEC);
+    assert.equal(sample.cameraPos[0], 0);
+    assert.equal(sample.lookAt[0], 0);
+  }
 });
 
 test('Official Rex Media logo path is configured and all raw IG screenshots are removed from audit data', () => {
@@ -76,10 +99,13 @@ test('Official Rex Media logo path is configured and all raw IG screenshots are 
   assert.equal(serialized.includes('image_a84c28a2'), false);
 });
 
-test('SERVICES_DATA defines all 8 services totaling strictly PKR 165,000/month and complete 12-point justifications', () => {
+test('SERVICES_DATA defines all 8 services totaling strictly PKR 350,000/month and complete 12-point justifications', () => {
   assert.equal(SERVICES_DATA.length, 8);
-  assert.equal(calculateTotalRetainerPkr(SERVICES_DATA), 165000);
-  assert.equal(DIRECT_RIVALS.length, 5);
+  assert.equal(calculateTotalRetainerPkr(SERVICES_DATA), 350000);
+  assert.deepEqual(
+    DIRECT_RIVALS.map((r) => r.name),
+    ['Malima Restaurant', 'Hungry Habibi', 'Ridan', 'Sufraq']
+  );
 
   for (const srv of SERVICES_DATA) {
     assert.ok(srv.A_currentProblem.length > 10);
@@ -118,7 +144,7 @@ test('Chapter 01 hook, phone +923102908090, and Chapter 08 pricing sync cleanly 
 
   assert.ok(brief.includes(CHAPTER_ONE_HOOK));
   assert.ok(brief.includes('+923102908090'));
-  assert.ok(brief.includes('PKR 165,000'));
+  assert.ok(brief.includes('PKR 350,000'));
   assert.ok(brief.includes('PKR 65,000'));
   assert.equal(/simulator/i.test(brief), false);
   assert.match(brief, /does not constitute a binding contract/i);
@@ -128,7 +154,7 @@ test('Chapter 01 hook, phone +923102908090, and Chapter 08 pricing sync cleanly 
     focusedServiceId: 'bookingPortal',
     selectedAddonIds: [],
   });
-  assert.ok(inquiryBody.includes('PKR 165,000'));
+  assert.ok(inquiryBody.includes('PKR 350,000'));
   assert.ok(!/[-–—]/.test(buildInquirySubject()));
   assert.ok(!/[-–—]/.test(inquiryBody));
 });

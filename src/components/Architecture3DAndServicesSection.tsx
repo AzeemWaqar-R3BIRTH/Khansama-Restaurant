@@ -70,10 +70,10 @@ export const Architecture3DAndServicesSection: React.FC<Architecture3DAndService
               className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#14362D]"
               style={{ textWrap: 'balance' }}
             >
-              Inspect how eight synchronized modules orbit Khansamaa’s dining room
+              Inspect how eight growth modules align across Khansamaa’s crescent gallery
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#47524D] leading-relaxed">
-              Click any orbital station around Khansamaa’s central brass deg or adjust the explode layers slider to examine how each service repairs a specific leak along your guest’s journey from discovery to seated cover.
+              Click any brass monolith plaque or slide the expand control to inspect how all eight services connect from first scroll to booked table.
             </p>
           </div>
 

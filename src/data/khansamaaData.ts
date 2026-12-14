@@ -223,49 +223,40 @@ export const OBSERVED_INSTAGRAM_EVIDENCE: ObservedAuditFinding[] = [
 
 export const DIRECT_RIVALS: CompetitorBenchmark[] = [
   {
-    id: 'lalqila',
-    name: 'LalQila Restaurant',
-    positioning: 'Heritage Mughlai buffet and group celebration dining',
-    digitalStrength: 'Clear web reservation portal and recognizable family event positioning across Karachi.',
-    bookingFriction: 'Large format buffet structure lacks intimate customized platter storytelling.',
+    id: 'malima',
+    name: 'Malima Restaurant',
+    positioning: 'Established Gulshan e Iqbal family BBQ, karhai, and dine in gathering favorite',
+    digitalStrength: 'Strong neighborhood word of mouth, visible exterior sign presence, and steady weekend family covers.',
+    bookingFriction: 'Generic social flyers lack interactive platter sizing and advance 10 to 100 guest decor booking.',
     khansamaaOpportunity:
-      'Capture families seeking attentive table service, a la carte Shahi Platters, and bespoke decor for 10 to 100 guests.',
+      'Capture Gulshan families searching for refined emerald and brass ambiance paired with instant online platter and celebration booking.',
   },
   {
-    id: 'kababjees',
-    name: 'Kababjees',
-    positioning: 'High volume family BBQ and weekend gathering destination',
-    digitalStrength: 'High publishing cadence, active search footprint, and instant menu accessibility.',
-    bookingFriction: 'Busy high noise floor environment with less bespoke anniversary or bridal decor intimacy.',
+    id: 'hungryhabibi',
+    name: 'Hungry Habibi',
+    positioning: 'High energy Gulshan platter, charcoal grill, and Arabian inspired dining concept',
+    digitalStrength: 'High frequency food reel hooks and craveable youth oriented platter framing across local feeds.',
+    bookingFriction: 'Casual fast paced floor style limits formal anniversary, bridal shower, and milestone family dinner hosting.',
     khansamaaOpportunity:
-      'Win guests in Gulshan e Iqbal who want refined emerald and brass ambiance paired with fast digital reservation.',
+      'Match their visual reel cadence (~12 stabilized Reels monthly) while positioning Khansamaa as the elevated fine dining upgrade.',
   },
   {
-    id: 'bbqtonight',
-    name: 'BBQ Tonight',
-    positioning: 'Established Pakistani BBQ heritage flagship',
-    digitalStrength: 'Strong brand recall and streamlined online ordering across signature grills.',
-    bookingFriction: 'Longer travel distance from Gulshan e Iqbal and Maskan neighborhoods.',
+    id: 'ridan',
+    name: 'Ridan',
+    positioning: 'Destination mandi and large group sharing platter powerhouse near Gulshan e Iqbal',
+    digitalStrength: 'Unmistakable signature group platter hero product and structured multi person sharing messaging.',
+    bookingFriction: 'Narrower Arabian rice menu lacks full Mughlai handi, flambéed cheese theater, and customized event decor.',
     khansamaaOpportunity:
-      'Own the neighborhood "royal desi fine dining near Gulshan" search intent with Maps clarity.',
+      'Spotlight Khansamaa’s Shahi Platter (PKR 6,499) and flambéed Cheese Handi with dedicated online ordering pages.',
   },
   {
-    id: 'shaheenshinwari',
-    name: 'Shaheen Shinwari',
-    positioning: 'Karhai, mutton ribs, and traditional meat platter spot',
-    digitalStrength: 'Strong word of mouth around meat cuts and straightforward pricing.',
-    bookingFriction: 'Casual seating setup without curated bridal shower or milestone decor packages.',
+    id: 'sufraq',
+    name: 'Sufraq',
+    positioning: 'Upscale Gulshan e Iqbal family platter, grill, and group feast dining destination',
+    digitalStrength: 'Cohesive fine dining visual tone and curated family seating presentation online.',
+    bookingFriction: 'Less visible late night 6:00 PM to 2:00 AM platter bundle clarity and direct WhatsApp ordering speed.',
     khansamaaOpportunity:
-      'Convert quality meat and karhai lovers upgrading for family birthdays, dinners, and special occasions.',
-  },
-  {
-    id: 'sajjad',
-    name: 'Sajjad Restaurant',
-    positioning: 'Group platter dining and large family dinner gatherings',
-    digitalStrength: 'Consistent family platter visual framing and group capacity messaging.',
-    bookingFriction: 'Less central to Gulshan e Iqbal KDA Scheme Block 4 evening footfall.',
-    khansamaaOpportunity:
-      'Pair Khansamaa’s 6:00 PM to 2:00 AM Gulshan convenience with crisp celebration packages and direct platters.',
+      'Pair Khansamaa’s 2nd floor hospitality with three second scroll stop Meta ads routing directly to an instant booking funnel.',
   },
 ];
 
@@ -340,7 +331,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Brand Identity & Feed Cohesion',
     name: 'Heritage Brand Identity & Visual Direction',
     tier: 'foundational',
-    monthlyFeePkr: 25000,
+    monthlyFeePkr: 45000,
     tierReason:
       'Foundational because Khansamaa’s physical emerald and brass dining room already commands respect in person, yet mismatched flyers and off brand creator thumbnails weaken that first impression online.',
     shortHook: 'Make every graphic, highlight, and story match the calibre of your dining room.',
@@ -429,7 +420,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Signature Culinary Reels & Production',
     name: 'Dining Room Reels & Signature Dish Studio',
     tier: 'foundational',
-    monthlyFeePkr: 30000,
+    monthlyFeePkr: 70000,
     tierReason:
       'Foundational because stabilized, professionally shot original content must replace shaky handheld reels, unpolished construction clips, and erratic Dec 7th batch drops.',
     shortHook: 'Stabilized original Reels every other day (~12 Reels & 8 to 10 original static posts monthly).',
@@ -515,7 +506,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Digital Menu & Direct Booking Hub',
     name: 'Digital Menu, Table & Celebration Portal',
     tier: 'foundational',
-    monthlyFeePkr: 20000,
+    monthlyFeePkr: 45000,
     tierReason:
       'Foundational because @khansamaarestaurant currently has zero website URL in the bio and zero dedicated landing pages, leaving ad clicks and reel viewers with nowhere structured to order online.',
     shortHook: 'Build Khansamaa’s dedicated ordering and celebration landing pages directly into your bio and ads.',
@@ -602,7 +593,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Google Maps & Local Search Discovery',
     name: 'Gulshan Local Search & Google Maps Discovery',
     tier: 'growth',
-    monthlyFeePkr: 20000,
+    monthlyFeePkr: 35000,
     tierReason:
       'Growth focused because a 2nd floor KDA Scheme dining room relies on Google Maps clarity and neighborhood search visibility to win weeknight footfall.',
     shortHook: 'Make sure nearby Gulshan diners searching for dinner tonight find your 2nd floor entrance first.',
@@ -687,7 +678,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Meta Performance & Event Funnel',
     name: 'Meta Celebration & Platter Performance Ads',
     tier: 'growth',
-    monthlyFeePkr: 25000,
+    monthlyFeePkr: 55000,
     tierReason:
       'Growth focused because six months of past ads left the page at 1,762 followers (vs. 3,000 to 4,000 expected) due to tiny unreadable ad text, missing three second hooks, and zero landing funnel.',
     shortHook: 'Three second scroll stop Reel and static ads engineered to drive direct website orders.',
@@ -773,7 +764,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Commission Free Ordering & Inquiry Routing',
     name: 'Direct WhatsApp Ordering & Host Desk Flow',
     tier: 'growth',
-    monthlyFeePkr: 15000,
+    monthlyFeePkr: 35000,
     tierReason:
       'Growth focused because turning manual phone calls at 0325 7224565 into structured WhatsApp order and booking templates captures direct platters without delivery app commissions.',
     shortHook: 'Turn manual phone tag into pre formatted WhatsApp platter orders and event confirmations.',
@@ -858,7 +849,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Curated Creators & Repeat Guest System',
     name: 'Reputation, Review & Repeat Guest System',
     tier: 'optional',
-    monthlyFeePkr: 15000,
+    monthlyFeePkr: 35000,
     tierReason:
       'Optional Phase 2 enhancement designed to keep Khansamaa’s effective micro influencer strategy active and fully supported while ending single sitting collab batching.',
     shortHook: 'Keep and facilitate your winning micro influencer strategy with clean spacing instead of collab dumps.',
@@ -943,7 +934,7 @@ export const SERVICES_DATA: ServiceJustification[] = [
     stationMetaphor: 'Unified KPI & Commercial Advisory',
     name: 'Executive Analytics & Monthly KPI Advisory',
     tier: 'foundational',
-    monthlyFeePkr: 15000,
+    monthlyFeePkr: 30000,
     tierReason:
       'Foundational because without unified attribution connecting reels, Google Maps, Meta ads, and host desk bookings, you cannot tell which marketing rupees actually bring seated diners.',
     shortHook: 'Replace vague view screenshots with one plain English monthly commercial brief.',
