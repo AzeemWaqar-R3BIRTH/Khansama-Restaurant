@@ -249,15 +249,6 @@ export const DIRECT_RIVALS: CompetitorBenchmark[] = [
     khansamaaOpportunity:
       'Spotlight Khansamaa’s Shahi Platter (PKR 6,499) and flambéed Cheese Handi with dedicated online ordering pages.',
   },
-  {
-    id: 'sufraq',
-    name: 'Sufraq',
-    positioning: 'Upscale Gulshan e Iqbal family platter, grill, and group feast dining destination',
-    digitalStrength: 'Cohesive fine dining visual tone and curated family seating presentation online.',
-    bookingFriction: 'Less visible late night 6:00 PM to 2:00 AM platter bundle clarity and direct WhatsApp ordering speed.',
-    khansamaaOpportunity:
-      'Pair Khansamaa’s 2nd floor hospitality with three second scroll stop Meta ads routing directly to an instant booking funnel.',
-  },
 ];
 
 export const OWNER_PRIORITIES: OwnerPriority[] = [

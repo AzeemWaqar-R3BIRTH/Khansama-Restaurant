@@ -104,7 +104,7 @@ test('SERVICES_DATA defines all 8 services totaling strictly PKR 350,000/month a
   assert.equal(calculateTotalRetainerPkr(SERVICES_DATA), 350000);
   assert.deepEqual(
     DIRECT_RIVALS.map((r) => r.name),
-    ['Malima Restaurant', 'Hungry Habibi', 'Ridan', 'Sufraq']
+    ['Malima Restaurant', 'Hungry Habibi', 'Ridan']
   );
 
   for (const srv of SERVICES_DATA) {

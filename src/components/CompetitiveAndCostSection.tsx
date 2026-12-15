@@ -5,7 +5,7 @@ export const CompetitiveAndCostSection: React.FC = () => {
   return (
     <section id="chapter02" className="scroll-mt-20 border-b border-[#E4DDD0] bg-[#F5F1E8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14 lg:py-18 space-y-12 sm:space-y-14">
-        {/* 4 Direct Gulshan e Iqbal Rivals */}
+        {/* 3 Direct Gulshan e Iqbal Rivals */}
         <div>
           <div className="max-w-3xl">
             <p className="text-xs font-medium text-[#8C621F]">
@@ -15,14 +15,14 @@ export const CompetitiveAndCostSection: React.FC = () => {
               className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#14362D]"
               style={{ textWrap: 'balance' }}
             >
-              Where four successful Gulshan e Iqbal dining rivals win today and how Khansamaa outpaces them
+              Where three successful Gulshan e Iqbal dining rivals win today and how Khansamaa outpaces them
             </h2>
             <p className="mt-3 text-base text-[#47524D] leading-relaxed">
               Diners comparing Mughlai, BBQ platters, and group dinner venues around Gulshan e Iqbal weigh digital clarity before picking a table. Here is how Khansamaa turns rival friction into your clearest advantage.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
             {DIRECT_RIVALS.map((rival, idx) => (
               <article
                 key={rival.id}
